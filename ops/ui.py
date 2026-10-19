@@ -260,7 +260,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div>
               <div class="flex items-center justify-between pb-2 mb-3 border-b border-zinc-200 dark:border-zinc-800">
                 <span class="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <span>🤖</span> AI 智能运维管家 (OpenClaw)
+                  <span>🤖</span> AI 智能运维控制台 (Opencode Web)
                 </span>
                 <span id="agent-active-badge" class="px-2 py-0.5 rounded-full text-[10px] font-medium border font-mono">…</span>
               </div>
@@ -270,9 +270,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <a href="https://agent.cwsub.indevs.in" target="_blank" class="flex-1 text-center py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-[11px] shadow-xs transition flex items-center justify-center gap-1">
                 <span>直达 Web 控制台</span> <span>↗</span>
               </a>
-              <a href="https://t.me/cwsub_cluster_agent_bot" target="_blank" class="py-1.5 px-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-400 text-zinc-700 dark:text-zinc-300 font-medium text-[11px] transition flex items-center gap-1">
-                <span>💬 Telegram</span>
-              </a>
+              <span class="py-1.5 px-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium text-[11px] flex items-center gap-1">
+                <span>📢 独立 TG 广播就绪</span>
+              </span>
             </div>
           </div>
         </div>
@@ -302,8 +302,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-950 p-1 border border-zinc-200 dark:border-zinc-800">
               <button onclick="setAuditFilter('actor','')" data-af="actor:" class="audit-filter px-2.5 py-1 rounded-lg font-medium text-white bg-indigo-600 transition">全部</button>
-              <button onclick="setAuditFilter('actor','openclaw')" data-af="actor:openclaw" class="audit-filter px-2.5 py-1 rounded-lg font-medium text-zinc-600 dark:text-zinc-400 transition">openclaw</button>
               <button onclick="setAuditFilter('actor','opencode')" data-af="actor:opencode" class="audit-filter px-2.5 py-1 rounded-lg font-medium text-zinc-600 dark:text-zinc-400 transition">opencode</button>
+              <button onclick="setAuditFilter('actor','opencode-web')" data-af="actor:opencode-web" class="audit-filter px-2.5 py-1 rounded-lg font-medium text-zinc-600 dark:text-zinc-400 transition">opencode-web</button>
               <button onclick="setAuditFilter('actor','muse-spark')" data-af="actor:muse-spark" class="audit-filter px-2.5 py-1 rounded-lg font-medium text-zinc-600 dark:text-zinc-400 transition">muse-spark</button>
             </div>
             <div class="flex rounded-xl bg-zinc-100 dark:bg-zinc-950 p-1 border border-zinc-200 dark:border-zinc-800">

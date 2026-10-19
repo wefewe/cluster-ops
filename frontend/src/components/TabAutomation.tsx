@@ -89,36 +89,36 @@ export const TabAutomation: React.FC<TabAutomationProps> = ({ automation, standa
           </div>
         </div>
 
-        {/* AI Agent (OpenClaw) Card */}
+        {/* AI Agent (Opencode Web) Card */}
         <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <Bot className="w-4 h-4 text-pink-500" />
-              <span>7×24 值守智能体 (openclaw)</span>
+              <Bot className="w-4 h-4 text-emerald-500" />
+              <span>AI 运维控制台 (Opencode Web)</span>
             </h3>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">
-              {agent?.mode || 'Systemd 原生'}
+              {agent?.mode || 'Systemd 原生 Web 守护'}
             </span>
           </div>
 
           <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/40 border border-zinc-200 dark:border-zinc-800/60 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-zinc-500">Telegram 播报:</span>
-              <span className="font-mono text-indigo-500 font-semibold">{agent?.tg_bot || '@cwsub_cluster_agent_bot'}</span>
+              <span className="text-zinc-500">离线广播通道:</span>
+              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{agent?.tg_bot || 'cluster-tg-notify.sh (直连 TG API)'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-500">核心决策模型:</span>
               <span className="font-mono text-zinc-800 dark:text-zinc-200 truncate max-w-[170px]" title={agent?.model}>
-                {agent?.model || 'AxonHub 核心'}
+                {agent?.model || 'Gemini 3.8 Flash (百万上下文)'}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-500">MCP 只读工具集:</span>
-              <span className="font-mono text-zinc-800 dark:text-zinc-200">{agent?.mcp_tools || 'Portainer 只读'}</span>
+              <span className="text-zinc-500">扩展工具集:</span>
+              <span className="font-mono text-zinc-800 dark:text-zinc-200">{agent?.mcp_tools || 'Portainer MCP (119 只读工具)'}</span>
             </div>
             <div className="flex justify-between pt-1 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-400">
-              <span>晨报推送周期:</span>
-              <span>每日 09:00</span>
+              <span>独立运行端口:</span>
+              <span>172.23.0.1:4096 (双保险防护)</span>
             </div>
           </div>
         </div>

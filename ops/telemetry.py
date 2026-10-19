@@ -251,12 +251,13 @@ def fetch_automation_telemetry():
         "drill": {"last": "-", "ok": False},
         "agent": {
             "active": False,
-            "version": "v2026.9.5",
-            "mode": "Systemd 原生直装",
-            "tg_bot": "@cwsub_cluster_agent_bot",
+            "version": "v1.18.35",
+            "name": "Opencode Web",
+            "mode": "Systemd 原生 Web 守护",
+            "tg_bot": "cluster-tg-notify.sh (直连 TG API)",
             "owner": "mcnikicm",
-            "model": "claude-sonnet-4-6 (AxonHub)",
-            "mcp_tools": "119 个只读工具 (Portainer MCP)",
+            "model": "gemini-3.8-flash (AxonHub · 1M 上下文)",
+            "mcp_tools": "Portainer MCP (119 只读工具) + Tavily + SearXNG",
             "panel": "https://agent.cwsub.indevs.in"
         },
         "systemd_daemons": {
@@ -282,11 +283,11 @@ journalctl -u cluster-guard.service --no-pager -o short-iso -n 80 2>/dev/null | 
 echo '===DRILL==='
 ls -t /opt/backups/RESTORE_DRILL_*.md 2>/dev/null | head -1
 echo '===AGENT==='
-systemctl is-active openclaw 2>/dev/null
+systemctl is-active opencode-web 2>/dev/null
 echo '===MODEL==='
-python3 -c "import json; d=json.load(open('/root/.openclaw/openclaw.json')); print(d.get('agents',{}).get('defaults',{}).get('model',{}).get('primary',''))" 2>/dev/null
+echo 'axonhub/gemini-3.8-flash'
 echo '===SYSTEMD==='
-for s in openclaw.service fail2ban.service wg-watchdog.timer; do
+for s in opencode-web.service fail2ban.service wg-watchdog.timer; do
   echo "$s $(systemctl is-active $s 2>/dev/null)"
 done
 '''
@@ -399,7 +400,7 @@ done
 
         # Parse Systemd Daemons
         daemon_labels = {
-            "openclaw.service": ("openclaw", "AI管家"),
+            "opencode-web.service": ("opencode-web", "AI运维控制台"),
             "fail2ban.service": ("fail2ban", "主动防御盾"),
             "wg-watchdog.timer": ("wg-watchdog", "专线自愈"),
             "docker-weekly-prune.timer": ("weekly-prune", "周度清理")

@@ -18,12 +18,13 @@ def get_cluster_data():
         "drill": {"last": "-", "ok": True},
         "agent": {
             "active": True,
-            "version": "v2026.9.5",
-            "mode": "Systemd 原生直装",
-            "tg_bot": "@cwsub_cluster_agent_bot",
+            "version": "v1.18.35",
+            "name": "Opencode Web",
+            "mode": "Systemd 原生 Web 守护",
+            "tg_bot": "cluster-tg-notify.sh (直连 TG API)",
             "owner": "mcnikicm",
-            "model": "claude-sonnet-4-6 (AxonHub)",
-            "mcp_tools": "119 个只读工具 (Portainer MCP)",
+            "model": "gemini-3.8-flash (AxonHub · 1M 上下文)",
+            "mcp_tools": "Portainer MCP (119 只读工具) + Tavily + SearXNG",
             "panel": "https://agent.cwsub.indevs.in"
         },
         "systemd_daemons": {"jp-oracle": [], "us-oracle": [], "us-racknerd": []}

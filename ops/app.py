@@ -66,14 +66,14 @@ TOKEN_CATALOG = (
         "name": "OPS_READ_TOKEN",
         "purpose": "只读",
         "scopes": ["GET /api/data", "GET /api/audit", "GET /api/approvals"],
-        "holders": "openclaw / opencode / muse-spark",
+        "holders": "opencode / opencode-web / muse-spark",
         "configured_in": "/opt/swarm/stacks/jp/cluster-ops.yml",
     },
     {
         "name": "OPS_WRITE_TOKEN",
         "purpose": "写",
         "scopes": ["POST /api/audit", "POST /api/approvals", "POST /api/approvals/:id/result"],
-        "holders": "openclaw / opencode / muse-spark",
+        "holders": "opencode / opencode-web / muse-spark",
         "configured_in": "/opt/swarm/stacks/jp/cluster-ops.yml",
     },
 )

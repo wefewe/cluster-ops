@@ -7,9 +7,10 @@ import { fetchAuditLogs, fetchApprovals, decideApproval, fetchTokens } from '../
 
 const ACTOR_STYLES: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
   opencode: { label: 'opencode 终端', color: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30', icon: <Terminal className="w-3.5 h-3.5" /> },
-  openclaw: { label: 'openclaw 值守', color: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/30', icon: <Bot className="w-3.5 h-3.5" /> },
+  'opencode-web': { label: 'Opencode Web', color: 'bg-teal-500/10 text-teal-500 border-teal-500/30', icon: <Bot className="w-3.5 h-3.5" /> },
   'muse-spark': { label: 'muse-spark 对话', color: 'bg-pink-500/10 text-pink-500 border-pink-500/30', icon: <Sparkles className="w-3.5 h-3.5" /> },
   owner: { label: '集群 Owner', color: 'bg-amber-500/10 text-amber-500 border-amber-500/30', icon: <User className="w-3.5 h-3.5" /> },
+  openclaw: { label: 'openclaw (历史)', color: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/30', icon: <Bot className="w-3.5 h-3.5" /> },
 };
 
 export const TabAIOps: React.FC = () => {
@@ -250,22 +251,28 @@ export const TabAIOps: React.FC = () => {
                 全部角色
               </button>
               <button
-                onClick={() => setAuditActor('openclaw')}
-                className={`px-2.5 py-1 rounded-lg font-medium transition ${auditActor === 'openclaw' ? 'bg-indigo-600 text-white' : 'text-zinc-500'}`}
-              >
-                openclaw
-              </button>
-              <button
                 onClick={() => setAuditActor('opencode')}
                 className={`px-2.5 py-1 rounded-lg font-medium transition ${auditActor === 'opencode' ? 'bg-indigo-600 text-white' : 'text-zinc-500'}`}
               >
                 opencode
               </button>
               <button
+                onClick={() => setAuditActor('opencode-web')}
+                className={`px-2.5 py-1 rounded-lg font-medium transition ${auditActor === 'opencode-web' ? 'bg-indigo-600 text-white' : 'text-zinc-500'}`}
+              >
+                Opencode Web
+              </button>
+              <button
                 onClick={() => setAuditActor('muse-spark')}
                 className={`px-2.5 py-1 rounded-lg font-medium transition ${auditActor === 'muse-spark' ? 'bg-indigo-600 text-white' : 'text-zinc-500'}`}
               >
                 muse-spark
+              </button>
+              <button
+                onClick={() => setAuditActor('openclaw')}
+                className={`px-2.5 py-1 rounded-lg font-medium transition ${auditActor === 'openclaw' ? 'bg-indigo-600 text-white' : 'text-zinc-500'}`}
+              >
+                历史
               </button>
             </div>
 

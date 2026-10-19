@@ -1,6 +1,6 @@
 """AI operations audit timeline (Phase 1).
 
-Three AI operators (openclaw / opencode / muse-spark) plus the human owner
+AI operators (opencode / opencode-web / muse-spark / openclaw[legacy]) plus the human owner
 report every L1/L2 write action here within 5 minutes of execution
 (RUNBOOK 7.2 rule 9). The table is append-only.
 """
@@ -8,7 +8,7 @@ import time
 
 from . import db
 
-ACTORS = ("openclaw", "opencode", "muse-spark", "owner")
+ACTORS = ("opencode", "opencode-web", "muse-spark", "owner", "openclaw")
 LEVELS = ("L1", "L2")
 RESULTS = ("ok", "failed", "rejected")
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, Box, Zap, Book, Brain, Search, Bot, BarChart3, Shield, Clock, Folder, Radio, Activity } from 'lucide-react';
+import { ExternalLink, Box, Zap, Book, Brain, Search, Bot, BarChart3, Shield, Clock, Folder, Radio, Activity, Terminal } from 'lucide-react';
 import { CockpitItem } from '../types';
 
 interface CockpitBarProps {
@@ -9,6 +9,7 @@ interface CockpitBarProps {
 const ICON_MAP: Record<string, React.ReactNode> = {
   box: <Box className="w-3.5 h-3.5" />,
   zap: <Zap className="w-3.5 h-3.5" />,
+  terminal: <Terminal className="w-3.5 h-3.5" />,
   book: <Book className="w-3.5 h-3.5" />,
   brain: <Brain className="w-3.5 h-3.5" />,
   search: <Search className="w-3.5 h-3.5" />,

@@ -41,7 +41,7 @@ def test_full_lifecycle(tmpdb):
     assert code == 409
 
     # wrong requester reports -> 403
-    _, err, code = approvals.report_result(aid, "executed", "x", "openclaw")
+    _, err, code = approvals.report_result(aid, "executed", "x", "opencode-web")
     assert code == 403
 
     # right requester reports executed -> terminal

@@ -60,7 +60,7 @@ def create_approval(payload):
     target = payload.get("target", "")
     reason = payload.get("reason", "")
     params = payload.get("params", {})
-    if requester not in ("openclaw", "opencode", "muse-spark"):
+    if requester not in ("opencode", "opencode-web", "muse-spark", "openclaw"):
         return None, f"unknown requester: {requester}"
     if action not in audit.ACTIONS:
         return None, f"unknown action: {action}"
