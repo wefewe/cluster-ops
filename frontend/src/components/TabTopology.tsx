@@ -214,7 +214,7 @@ export const TabTopology: React.FC<TabTopologyProps> = ({ nodes, routes, summary
           <p className="text-xl font-bold font-mono text-zinc-900 dark:text-white">
             {summary?.nodes_online.split(' ')[0] || '3/3'}
           </p>
-          <p className="text-[11px] text-emerald-500 font-medium">全节点 100% 健全</p>
+          <p className="text-[11px] text-zinc-500 font-medium">控制面状态；业务就绪见路由</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1 shadow-xs">
@@ -409,9 +409,9 @@ export const TabTopology: React.FC<TabTopologyProps> = ({ nodes, routes, summary
                           </div>
 
                           <div className="text-right shrink-0 space-y-1">
-                            <span className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 font-semibold">
+                            <span className={`inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded font-semibold ${r.status === 'UP' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              {r.probe_ms}ms · {r.probe_code}
+                              {r.status} · {r.probe_ms ?? '-'}ms · {r.probe_code ?? '-'}
                             </span>
                             <div className="text-[10px] text-zinc-400 font-mono">
                               {r.node_name.split(' ')[0]}
@@ -443,8 +443,8 @@ export const TabTopology: React.FC<TabTopologyProps> = ({ nodes, routes, summary
                     <span className="truncate">{r.domain}</span>
                     <ExternalLink className="w-3 h-3 shrink-0" />
                   </a>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 font-semibold shrink-0">
-                    {r.probe_ms}ms
+                  <span className={`inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0 ${r.status === 'UP' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                    {r.status} · {r.probe_ms ?? '-'}ms
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">

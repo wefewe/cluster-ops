@@ -12,6 +12,18 @@ Lightweight, real-time multi-node Docker Swarm & Traefik v3 topology dashboard w
 ```bash
 docker run -d -p 8080:8080 \
   -e ADMIN_PASSWORD=your_password \
-  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -e OPS_READ_TOKEN=replace_with_random_read_token \
+  -e OPS_WRITE_TOKEN=replace_with_random_write_token \
+  -e DOCKER_SOCKET=/run/cluster-docker-readonly/docker.sock \
+  -v /run/cluster-docker-readonly:/run/cluster-docker-readonly:ro \
+  -v /etc/cluster/ops-ssh:/root/.ssh:ro \
   ghcr.io/wefewe/cluster-ops:latest
 ```
+
+Production uses a host-owned Docker metadata allowlist and a dedicated SSH key
+restricted to the fixed `cluster-telemetry.py` operation. It does not mount root
+SSH credentials or the unrestricted Docker socket. Missing telemetry is UNKNOWN;
+router existence, entrypoint reachability, and application readiness are separate.
+
+Run `python -m pytest -q` before publishing. The frontend uses its committed
+lockfile (`npm ci`).

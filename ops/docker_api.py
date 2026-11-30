@@ -2,6 +2,7 @@
 import http.client
 import json
 import socket
+import os
 
 class UnixSocketHTTPConnection(http.client.HTTPConnection):
     def __init__(self, socket_path):
@@ -14,10 +15,12 @@ class UnixSocketHTTPConnection(http.client.HTTPConnection):
 
 def get_docker_api(path):
     try:
-        conn = UnixSocketHTTPConnection("/var/run/docker.sock")
+        conn = UnixSocketHTTPConnection(os.environ.get('DOCKER_SOCKET', '/var/run/docker.sock'))
         conn.request("GET", path)
         resp = conn.getresponse()
-        return json.loads(resp.read().decode('utf-8'))
+        data = json.loads(resp.read().decode('utf-8'))
+        conn.close()
+        return data if resp.status == 200 else []
     except Exception as e:
         return []
 
