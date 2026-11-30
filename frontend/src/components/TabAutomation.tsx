@@ -10,7 +10,7 @@ interface TabAutomationProps {
 export const TabAutomation: React.FC<TabAutomationProps> = ({ automation, standalones }) => {
   const [daemonView, setDaemonView] = useState<'matrix' | 'cards'>('matrix');
 
-  const { backups = [], guard = { last_run: '-', issues: 0, ok: true }, agent, timers = [], systemd_daemons = {} } = automation || {};
+  const { backups = [], guard = { last_run: '-', issues: -1, ok: false }, agent, timers = [], systemd_daemons = {} } = automation || {};
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">

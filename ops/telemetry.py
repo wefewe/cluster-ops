@@ -564,7 +564,7 @@ def fetch_automation_telemetry():
                 data['timers'].append({'host': node, 'unit': name, 'active': state.get('ActiveState') == 'active',
                                        'next': state.get('NextElapseUSecRealtime') or '-'})
         data['systemd_daemons'][node] = [{'name': n.split('.')[0], 'label': n, 'unit': n, 'active': v.get('ActiveState') == 'active'}
-                                          for n, v in units.items() if n in ['fail2ban.service','opencode-web.service','wg-watchdog.timer','cluster-firewall.timer']]
+                                          for n, v in units.items() if n in ['fail2ban.service','wg-watchdog.timer','cluster-firewall.timer'] or (n == 'opencode-web.service' and node == 'jp-oracle')]
         data['readiness'].update(snap.get('readiness', {}))
     jp = snapshots.get('jp-oracle', {})
     guard = jp.get('units', {}).get('cluster-guard.service', {})

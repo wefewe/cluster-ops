@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono hidden sm:block">
-              {summary?.quorum_status || 'Quorum 健全 · 全节点 3/3 在线'}
+              {summary?.quorum_status || '集群状态待采集'}
             </p>
           </div>
         </div>
