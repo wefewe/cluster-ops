@@ -199,10 +199,14 @@ def probe_domain(domain):
             ms = round((time.time() - t0) * 1000, 1)
             status_code = resp.status
             conn.close()
-            return {"code": status_code, "latency_ms": ms, "healthy": True}
+            expected = {"agent.cwsub.indevs.in": {401}}
+            healthy = status_code in expected.get(domain, set()) or 200 <= status_code < 400
+            return {"code": status_code, "latency_ms": ms, "healthy": healthy,
+                    "checked_at": time.time(), "scope": "origin-entrypoint"}
         except Exception:
             continue
-    return {"code": 504, "latency_ms": 999, "healthy": False}
+    return {"code": None, "latency_ms": None, "healthy": False,
+            "checked_at": time.time(), "scope": "origin-entrypoint", "state": "unknown"}
 
 # ── Automation telemetry (2026-09-23): backups / timers / guard / drills / agent / systemd ──
 def _ssh_one_liner(ip, key_name, cmd):
@@ -469,9 +473,9 @@ def background_telemetry_loop():
                 rn_stats = f_rn.result()
 
             new_nodes = {
-                "jp-oracle": jp_stats or {"cpu_pct": 5, "mem_pct": 27, "disk_pct": 25, "mem_used_mb": 3200, "mem_total_mb": 11900, "disk_used_gb": 26, "disk_total_gb": 98, "status": "online"},
-                "us-oracle": us_stats or {"cpu_pct": 3, "mem_pct": 16, "disk_pct": 16, "mem_used_mb": 1850, "mem_total_mb": 11900, "disk_used_gb": 15, "disk_total_gb": 96, "status": "online"},
-                "us-racknerd": rn_stats or {"cpu_pct": 4, "mem_pct": 38, "disk_pct": 38, "mem_used_mb": 930, "mem_total_mb": 2460, "disk_used_gb": 14, "disk_total_gb": 38, "status": "online"}
+                "jp-oracle": jp_stats or {"status": "unknown"},
+                "us-oracle": us_stats or {"status": "unknown"},
+                "us-racknerd": rn_stats or {"status": "unknown"}
             }
             with cache_lock:
                 node_telemetry_cache = new_nodes
@@ -508,3 +512,68 @@ def background_telemetry_loop():
             print("Background telemetry error:", e)
 
         time.sleep(25)
+
+
+# Fixed-operation SSH identities replace root-shell telemetry. Kept at module end
+# so legacy callers retain their function names while all production calls use v2.
+def fetch_node_snapshot(ip):
+    try:
+        raw = subprocess.check_output([
+            'ssh', '-i', os.path.join(SSH_DIR, 'telemetry'), '-p', '5522',
+            '-o', 'UserKnownHostsFile=' + os.path.join(SSH_DIR, 'known_hosts'),
+            '-o', 'StrictHostKeyChecking=yes', '-o', 'BatchMode=yes',
+            '-o', 'ConnectTimeout=3', 'ops-telemetry@' + ip, 'snapshot'],
+            timeout=15, stderr=subprocess.DEVNULL)
+        d = json.loads(raw)
+        if time.time() - d.get('timestamp', 0) > 120:
+            return {}
+        return d
+    except Exception:
+        return {}
+
+
+def fetch_remote_stats(ip, key_name=None, port='5522'):
+    return fetch_node_snapshot(ip).get('hardware')
+
+
+def fetch_portainer_standalone():
+    # No Portainer administrator token is needed for standalone metadata.
+    nodes = [('jp-oracle','10.10.0.1'),('us-oracle','10.10.0.2'),('us-racknerd','10.10.0.3')]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        values = list(ex.map(fetch_node_snapshot, (ip for _,ip in nodes)))
+    return {node: snap.get('standalones',[]) for (node,_),snap in zip(nodes,values)}
+
+
+def fetch_automation_telemetry():
+    nodes = [('jp-oracle', '10.10.0.1'), ('us-oracle', '10.10.0.2'), ('us-racknerd', '10.10.0.3')]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        snapshots = dict(zip((n for n, _ in nodes), ex.map(fetch_node_snapshot, (ip for _, ip in nodes))))
+    data = {'backups': [], 'timers': [], 'guard': {'ok': False, 'issues': -1, 'last_run': '-'},
+            'drill': {'ok': False, 'last': '-'}, 'agent': {'active': False, 'name': 'Opencode Web', 'model': '运行配置为准'},
+            'systemd_daemons': {}, 'readiness': {}, 'collected_at': time.time()}
+    for node, snap in snapshots.items():
+        b = snap.get('backup', {})
+        try: age = (time.time() - __import__('datetime').datetime.fromisoformat(b['completed_at']).timestamp()) / 3600
+        except Exception: age = None
+        data['backups'].append({'host': node, 'name': b.get('archive', '-'), 'age_h': round(age,1) if age is not None else None,
+                                'size_mb': None, 'ok': b.get('state') == 'ok' and b.get('remote_verified') is True and age is not None and age <= 25,
+                                'state': b.get('state', 'unknown'), 'errors': b.get('errors', [])})
+        units = snap.get('units', {})
+        for name, state in units.items():
+            if name.endswith('.timer') and state.get('ActiveState') != 'inactive':
+                data['timers'].append({'host': node, 'unit': name, 'active': state.get('ActiveState') == 'active',
+                                       'next': state.get('NextElapseUSecRealtime') or '-'})
+        data['systemd_daemons'][node] = [{'name': n.split('.')[0], 'label': n, 'unit': n, 'active': v.get('ActiveState') == 'active'}
+                                          for n, v in units.items() if n in ['fail2ban.service','opencode-web.service','wg-watchdog.timer','cluster-firewall.timer']]
+        data['readiness'].update(snap.get('readiness', {}))
+    jp = snapshots.get('jp-oracle', {})
+    guard = jp.get('units', {}).get('cluster-guard.service', {})
+    data['guard'] = {'ok': guard.get('Result') == 'success' and not jp.get('maintenance'),
+                     'issues': 0 if guard.get('Result') == 'success' else -1,
+                     'last_run': guard.get('ExecMainExitTimestamp') or '-', 'maintenance': jp.get('maintenance', False)}
+    drill = jp.get('drill', {})
+    try: fresh = time.time() - __import__('datetime').datetime.fromisoformat(drill['completed_at']).timestamp() < 35*86400
+    except Exception: fresh = False
+    data['drill'] = {'ok': drill.get('state') == 'ok' and fresh, 'last': drill.get('completed_at','-'), 'checks': drill.get('checks', [])}
+    data['agent']['active'] = data['readiness'].get('opencode', {}).get('healthy', False)
+    return data

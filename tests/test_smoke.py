@@ -29,11 +29,14 @@ def test_token_verify():
     assert not verify_token("secret123", "")
 
 
-def test_read_write_allowed(monkeypatch):
+def test_read_write_allowed(monkeypatch, tmp_path):
     import ops.app as app
     import ops.config as config
     monkeypatch.setattr(config, "OPS_READ_TOKEN", "rt")
     monkeypatch.setattr(config, "OPS_WRITE_TOKEN", "wt")
+    monkeypatch.setattr(config, 'DB_PATH', str(tmp_path / 'tokens.db'))
+    from ops import db
+    db.init_db()
     # rebind module-level names imported into ops.app
     monkeypatch.setattr(app, "OPS_READ_TOKEN", "rt")
     monkeypatch.setattr(app, "OPS_WRITE_TOKEN", "wt")

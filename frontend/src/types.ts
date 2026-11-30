@@ -41,8 +41,8 @@ export interface RouteItem {
   arch: string;
   tls: string;
   status: string;
-  probe_code: number;
-  probe_ms: number;
+  probe_code: number | null;
+  probe_ms: number | null;
 }
 
 export interface StandaloneService {

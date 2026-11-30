@@ -14,10 +14,10 @@ def get_cluster_data():
     default_automation = {
         "backups": [],
         "timers": [],
-        "guard": {"last_run": "-", "issues": 0, "ok": True},
-        "drill": {"last": "-", "ok": True},
+            "guard": {"last_run": "-", "issues": -1, "ok": False},
+            "drill": {"last": "-", "ok": False},
         "agent": {
-            "active": True,
+            "active": False,
             "version": "v1.18.35",
             "name": "Opencode Web",
             "mode": "Systemd 原生 Web 守护",
@@ -154,7 +154,19 @@ def get_cluster_data():
                         break
 
         for d in domains:
-            probe = pings.get(d, {"code": 200, "latency_ms": 12, "healthy": True})
+            probe = pings.get(d, {"code": None, "latency_ms": None, "healthy": False})
+            readiness_key = {'workapi.cwsub.indevs.in': 'workbuddy', 'agent.cwsub.indevs.in': 'opencode'}.get(d)
+            readiness = automation.get('readiness', {}).get(readiness_key, {}) if readiness_key else {}
+            if r_info.get('status') != 'enabled':
+                state = 'DOWN'
+            elif probe.get('code') is None or (readiness_key and not readiness):
+                state = 'UNKNOWN'
+            elif not probe.get('healthy'):
+                state = 'DOWN'
+            elif readiness_key and not readiness.get('healthy'):
+                state = 'DEGRADED'
+            else:
+                state = 'UP'
             routes_list.append({
                 "domain": d,
                 "url": f"https://{d}",
@@ -167,9 +179,12 @@ def get_cluster_data():
                 "color": matched_node["color"] if matched_node else "slate",
                 "arch": matched_node["arch"] if matched_node else "all",
                 "tls": "15年 Cloudflare Origin CA" if any(x in d for x in ["cwsub.indevs.in", "cjwmf.eu.org", "mwsub.eu.org"]) else "HTTPS",
-                "status": "UP" if r_info.get("status") == "enabled" else "DOWN",
-                "probe_code": probe.get("code", 200),
-                "probe_ms": probe.get("latency_ms", 10)
+                "status": state,
+                "router_enabled": r_info.get('status') == 'enabled',
+                "readiness": readiness,
+                "probe_scope": probe.get('scope', 'origin-entrypoint'),
+                "probe_code": probe.get("code"),
+                "probe_ms": probe.get("latency_ms")
             })
 
     routes_list.sort(key=lambda x: (x["node"], x["stack"], x["domain"]))
@@ -178,7 +193,9 @@ def get_cluster_data():
     bak_all_ok = bool(automation.get("backups") and all(b.get("ok") for b in automation["backups"]))
     guard_ok = bool(automation.get("guard", {}).get("ok"))
     agent_ok = bool(automation.get("agent", {}).get("active"))
-    auto_healthy = bak_all_ok and guard_ok and agent_ok
+    auto_healthy = (bak_all_ok and guard_ok and agent_ok
+                    and bool(automation.get('drill', {}).get('ok'))
+                    and bool(routes_list) and all(r['status'] == 'UP' for r in routes_list))
 
     mgr_online = sum(1 for n in node_stats.values() if n.get("role") in ["Leader", "Manager"] and n.get("status") == "ready")
     mgr_total = sum(1 for n in node_stats.values() if n.get("role") in ["Leader", "Manager"])
@@ -201,4 +218,3 @@ def get_cluster_data():
             "auto_healthy": auto_healthy
         }
     }
-
